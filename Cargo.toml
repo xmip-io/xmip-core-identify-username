@@ -3,7 +3,7 @@ name = "xmip-core-identify-username"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-repository = "https://github.com/IlleNilsson/xmip-core-identify-username"
+repository = "https://github.com/xmip-io/xmip-core-identify-username"
 description = "Identify by username: a username presented in the clear, with the password it came with as proof; a transport-layer claim, passed. A xmip-core-identify technology."
 publish.workspace = true
 
