@@ -6,7 +6,7 @@
 //! SMTP `AUTH LOGIN` name, a SQL login, the user half of an HTTP Basic
 //! credential. The carrier that speaks the protocol promotes the name onto
 //! the arrival, and this identifier presents it under
-//! [`xcore::mechanism::username`], passed and proving nothing. The mechanism
+//! [`identify::mechanism::username`], passed and proving nothing. The mechanism
 //! is a username *without* a proof; where the transport was handed a password
 //! with it, that password rides on [`Presented::proof`] for the second gate —
 //! `authenticate/password`, `ldap`, `pam` or `windows` — and never reaches
@@ -103,7 +103,7 @@ impl Username {
         }
 
         let claim = named(
-            Presented::passed(xcore::mechanism::username(), name)
+            Presented::passed(identify::mechanism::username(), name)
                 .with_evidence(SOURCE, &self.username),
         );
         Ok(Some(match password {
@@ -133,7 +133,7 @@ fn basic(authorization: &str) -> Result<Option<Presented>, IdentifyError> {
 
     Ok(Some(
         named(
-            Presented::passed(xcore::mechanism::username(), user.as_str())
+            Presented::passed(identify::mechanism::username(), user.as_str())
                 .with_evidence(SOURCE, HTTP_AUTHORIZATION),
         )
         .with_proof(evidence::BASIC_CREDENTIAL, credential),
@@ -151,7 +151,7 @@ fn named(claim: Presented) -> Presented {
 
 impl TransportIdentifier for Username {
     fn mechanism(&self) -> Mechanism {
-        xcore::mechanism::username()
+        identify::mechanism::username()
     }
 
     fn identify(&self, arrival: &StreamArrival<'_>) -> Result<Option<Presented>, IdentifyError> {
