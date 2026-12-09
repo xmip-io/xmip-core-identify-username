@@ -133,7 +133,7 @@ fn basic(authorization: &str) -> Result<Option<Presented>, IdentifyError> {
 
     Ok(Some(
         named(
-            Presented::passed(identify::mechanism::username(), user.as_str())
+            Presented::passed(identify::mechanism::username(), user)
                 .with_evidence(SOURCE, HTTP_AUTHORIZATION),
         )
         .with_proof(evidence::BASIC_CREDENTIAL, credential),
@@ -187,8 +187,8 @@ mod tests {
 
         let claim = Username::default()
             .identify(&arrival)
-            .expect("read")
-            .expect("a claim");
+            .expect("the arrival should be read")
+            .expect("the arrival should carry a claim");
 
         assert_eq!(claim.mechanism.name(), "username");
         assert_eq!(claim.value, "party-x");
@@ -207,10 +207,10 @@ mod tests {
         let arrival = StreamArrival::new(Arriving::Pushed, "ftp://xmip/in", &facts);
 
         let claim = Username::from_properties("ftp.user", "ftp.pass")
-            .expect("two names")
+            .expect("two distinct names should be accepted")
             .identify(&arrival)
-            .expect("read")
-            .expect("a claim");
+            .expect("the arrival should be read")
+            .expect("the arrival should carry a claim");
 
         assert_eq!(claim.value, "party-x");
         assert_eq!(claim.proof(evidence::PASSWORD), Some("s3cr3t"));
@@ -225,8 +225,8 @@ mod tests {
 
         let claim = Username::default()
             .identify(&arrival)
-            .expect("read")
-            .expect("a claim");
+            .expect("the arrival should be read")
+            .expect("the arrival should carry a claim");
 
         assert_eq!(claim.value, "party-x");
         assert_eq!(
@@ -245,17 +245,24 @@ mod tests {
         assert!(
             Username::default()
                 .identify(&bearer)
-                .expect("read")
+                .expect("the arrival should be read")
                 .is_none()
         );
-        assert!(Username::default().identify(&bare).expect("read").is_none());
+        assert!(
+            Username::default()
+                .identify(&bare)
+                .expect("the arrival should be read")
+                .is_none()
+        );
     }
 
     #[test]
     fn a_password_without_a_username_and_a_credential_that_does_not_decode_are_errors() {
         let orphan = facts(&[(PASSWORD, "s3cr3t")]);
         let arrival = StreamArrival::new(Arriving::Pushed, "ftp://xmip/in", &orphan);
-        let failure = Username::default().identify(&arrival).expect_err("orphan");
+        let failure = Username::default()
+            .identify(&arrival)
+            .expect_err("a password without a username should be refused");
         assert_eq!(
             failure.to_string(),
             "the carrier promoted password without username"
@@ -263,13 +270,16 @@ mod tests {
 
         let garbled = facts(&[(HTTP_AUTHORIZATION, "Basic not*base64")]);
         let arrival = StreamArrival::new(Arriving::Pushed, "https://xmip/in", &garbled);
-        let failure = Username::default().identify(&arrival).expect_err("garbled");
+        let failure = Username::default()
+            .identify(&arrival)
+            .expect_err("a garbled credential should be refused");
         assert_eq!(failure.to_string(), "the Basic credential is not base64");
     }
 
     #[test]
     fn one_property_cannot_be_both_the_name_and_the_password() {
-        let failure = Username::from_properties("login", "login").expect_err("the same");
+        let failure = Username::from_properties("login", "login")
+            .expect_err("one property for both should be refused");
 
         assert!(failure.message.contains("cannot be both"), "{failure}");
         assert!(Username::from_properties("login", " ").is_err());
@@ -281,8 +291,8 @@ mod tests {
         let arrival = StreamArrival::new(Arriving::Pushed, "ftp://xmip/in", &modern);
         let claim = Username::default()
             .identify(&arrival)
-            .expect("read")
-            .expect("a claim");
+            .expect("the arrival should be read")
+            .expect("the arrival should carry a claim");
 
         assert_eq!(claim.value, "Jane@Party-X.Example", "the value stands");
         assert!(claim.evidence.contains(&(
@@ -295,8 +305,8 @@ mod tests {
         let arrival = StreamArrival::new(Arriving::Pushed, "https://xmip/in", &older);
         let claim = Username::default()
             .identify(&arrival)
-            .expect("read")
-            .expect("a claim");
+            .expect("the arrival should be read")
+            .expect("the arrival should carry a claim");
 
         assert_eq!(claim.value, "PARTYX\\jane");
         assert!(claim.evidence.contains(&(
@@ -312,8 +322,8 @@ mod tests {
             let arrival = StreamArrival::new(Arriving::Pushed, "ftp://xmip/in", &facts);
             let claim = Username::default()
                 .identify(&arrival)
-                .expect("read")
-                .expect("a claim");
+                .expect("the arrival should be read")
+                .expect("the arrival should carry a claim");
 
             assert!(
                 claim
@@ -333,7 +343,7 @@ mod tests {
         assert!(
             Username::default()
                 .identify(&arrival)
-                .expect("read")
+                .expect("the arrival should be read")
                 .is_none()
         );
     }
